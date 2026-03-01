@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FinEdge – Investment Recommendation Engine</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   FINEDGE DESIGN SYSTEM
+   Aesthetic: "Precision Finance" — dark industrial with gold
+   Font stack: system serif for numbers, geometric sans for UI
+═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-0: #080b10;
+  --bg-1: #0d1219;
+  --bg-2: #121a24;
+  --bg-3: #192130;
+  --bg-4: #1f2a3a;
+  --border: #253040;
+  --border-bright: #2e3f56;
+  --gold: #c9a84c;
+  --gold-light: #e8c97b;
+  --gold-dim: #7a6530;
+  --green: #3dbd78;
+  --green-dim: #1e6040;
+  --red: #e05252;
+  --red-dim: #7a2020;
+  --blue: #4a9eff;
+  --blue-dim: #1a4a80;
+  --text-0: #f0f4f8;
+  --text-1: #b8c5d4;
+  --text-2: #7a8fa8;
+  --text-3: #455870;
+  --accent: #c9a84c;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.45);
+  --shadow-gold: 0 0 30px rgba(201,168,76,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-0);
+  color: var(--text-0);
+  font-family: 'Outfit', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-1); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+/* ═══ NAVIGATION ═══════════════════════════════════════════ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(8,11,16,0.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.35rem;
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.nav-logo .diamond {
+  width: 22px; height: 22px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  flex-shrink: 0;
+}
+
+.nav-links { display: flex; gap: 4px; }
+.nav-link {
+  padding: 6px 14px;
+  border-radius: 6px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--text-0);
+  background: var(--bg-3);
+}
+.nav-link.active { color: var(--gold); }
+
+.nav-badge {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: var(--bg-0);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ═══ HERO ══════════════════════════════════════════════════ */
+.hero {
+  padding: 100px 2rem 60px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 60% 40%, rgba(201,168,76,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 10% 100%, rgba(74,158,255,0.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.hero-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--gold);
+}
+
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  line-height: 1.15;
+  color: var(--text-0);
+  margin-bottom: 20px;
+}
+
+.hero-title .accent { color: var(--gold-light); }
+
+.hero-desc {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+
+.hero-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-bottom: 32px;
+}
+
+.hero-stat {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.hero-stat-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--gold-light);
+  margin-bottom: 4px;
+}
+.hero-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.hero-cta {
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-dim) 0%, var(--gold) 100%);
+  color: var(--bg-0);
+  border: none;
+  padding: 12px 28px;
+  border-radius: var(--radius);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.03em;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(201,168,76,0.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-1);
+  border: 1px solid var(--border-bright);
+  padding: 12px 28px;
+  border-radius: var(--radius);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+
+/* Hero right: live terminal-style ticker */
+.hero-terminal {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  height: 320px;
+  display: flex; flex-direction: column;
+}
+.terminal-bar {
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+.terminal-title {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+}
+.terminal-body {
+  padding: 16px;
+  flex: 1;
+  overflow: hidden;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+}
+.terminal-line {
+  margin-bottom: 6px;
+  opacity: 0;
+  animation: fadeIn 0.3s forwards;
+}
+.terminal-line .prompt { color: var(--gold-dim); }
+.terminal-line .cmd { color: var(--blue); }
+.terminal-line .out { color: var(--text-2); }
+.terminal-line .ok { color: var(--green); }
+.terminal-line .num { color: var(--gold-light); }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* ═══ SECTION LAYOUT ════════════════════════════════════════ */
+.section {
+  padding: 56px 2rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: none;
+}
+.section.active { display: block; }
+
+.section-header {
+  margin-bottom: 36px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.7rem;
+  color: var(--text-0);
+}
+.section-subtitle {
+  color: var(--text-2);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* ═══ CARDS ════════════════════════════════════════════════ */
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  position: relative;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--border-bright); }
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+/* ═══ KPI STRIP ════════════════════════════════════════════ */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.kpi {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi::after {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+  border-radius: 2px 0 0 2px;
+}
+.kpi.gold::after  { background: var(--gold); }
+.kpi.green::after { background: var(--green); }
+.kpi.red::after   { background: var(--red); }
+.kpi.blue::after  { background: var(--blue); }
+
+.kpi-label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 8px;
+}
+.kpi-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.65rem; font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.kpi-sub { font-size: 12px; color: var(--text-3); }
+
+/* ═══ GRID LAYOUTS ═════════════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.grid-12 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+.grid-21 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+@media (max-width: 900px) {
+  .hero-grid, .grid-2, .grid-3, .grid-12, .grid-21 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══ TABLES ════════════════════════════════════════════════ */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-3);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.data-table th:first-child { text-align: left; }
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(37,48,64,0.5);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--text-1);
+  text-align: right;
+}
+.data-table td:first-child {
+  text-align: left;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  color: var(--text-0);
+}
+.data-table tr:hover td { background: rgba(25,33,48,0.6); }
+.data-table .pos { color: var(--green); }
+.data-table .neg { color: var(--red); }
+
+/* ═══ CANVAS CHARTS ════════════════════════════════════════ */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 340px;
+}
+.chart-wrap canvas { width: 100% !important; height: 100% !important; }
+
+/* ═══ RISK PROFILER ════════════════════════════════════════ */
+.risk-selector {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 16px;
+  margin-bottom: 28px;
+}
+.risk-btn {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+}
+.risk-btn:hover { border-color: var(--border-bright); }
+.risk-btn.active { border-color: var(--gold); box-shadow: var(--shadow-gold); }
+.risk-icon { font-size: 2rem; margin-bottom: 10px; }
+.risk-label {
+  font-size: 15px; font-weight: 700;
+  margin-bottom: 6px; color: var(--text-0);
+}
+.risk-desc { font-size: 12px; color: var(--text-3); line-height: 1.5; }
+
+.capital-input-row {
+  display: flex; gap: 12px; align-items: center;
+  margin-bottom: 28px; flex-wrap: wrap;
+}
+.capital-input-row label {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.capital-input {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  color: var(--text-0);
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  width: 200px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.capital-input:focus { border-color: var(--gold-dim); }
+
+.alloc-table { width: 100%; border-collapse: collapse; }
+.alloc-table td { padding: 10px 14px; }
+.alloc-table tr { border-bottom: 1px solid rgba(37,48,64,0.4); }
+.alloc-table tr:last-child { border-bottom: none; }
+.alloc-table .sym { font-weight: 600; color: var(--text-0); font-size: 14px; }
+.alloc-table .wt { font-family: 'DM Mono', monospace; color: var(--text-2); font-size: 13px; }
+.alloc-table .amt {
+  font-family: 'DM Mono', monospace;
+  color: var(--gold-light);
+  font-size: 14px; font-weight: 500;
+  text-align: right;
+}
+.alloc-bar-wrap { width: 100%; background: var(--bg-3); border-radius: 2px; height: 4px; margin-top: 4px; }
+.alloc-bar { height: 4px; background: var(--gold); border-radius: 2px; transition: width 0.6s ease; }
+
+/* ═══ PIE CHART LEGEND ════════════════════════════════════ */
+.pie-legend { margin-top: 16px; }
+.pie-legend-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(37,48,64,0.3);
+}
+.pie-legend-item:last-child { border-bottom: none; }
+.pie-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.pie-sym { font-weight: 600; font-size: 13px; color: var(--text-0); flex: 1; }
+.pie-pct { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-2); }
+
+/* ═══ TABS ══════════════════════════════════════════════════ */
+.tab-bar {
+  display: flex; gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.tab-btn {
+  padding: 10px 20px;
+  border: none; border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: -1px;
+  letter-spacing: 0.03em;
+}
+.tab-btn:hover { color: var(--text-1); }
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ═══ BADGES ════════════════════════════════════════════════ */
+.badge {
+  display: inline-block;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.badge-gold  { background: rgba(201,168,76,0.15); color: var(--gold); }
+.badge-green { background: rgba(61,189,120,0.12); color: var(--green); }
+.badge-red   { background: rgba(224,82,82,0.12);  color: var(--red); }
+.badge-blue  { background: rgba(74,158,255,0.12); color: var(--blue); }
+
+/* ═══ FRONTIER CHART ════════════════════════════════════════ */
+#frontierCanvas { cursor: crosshair; }
+
+/* ═══ TOOLTIP ════════════════════════════════════════════════ */
+.chart-tooltip {
+  position: fixed;
+  background: var(--bg-2);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  pointer-events: none;
+  display: none;
+  z-index: 200;
+  box-shadow: var(--shadow);
+  min-width: 140px;
+}
+.chart-tooltip .tt-title { font-weight: 700; margin-bottom: 6px; color: var(--gold); }
+.chart-tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; color: var(--text-2); }
+.chart-tooltip .tt-val { color: var(--text-0); font-family: 'DM Mono', monospace; }
+
+/* ═══ LOADING ════════════════════════════════════════════════ */
+#loadingOverlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--bg-0);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+}
+.loader-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem; color: var(--gold-light);
+}
+.loader-bar-wrap {
+  width: 280px; height: 2px;
+  background: var(--bg-3); border-radius: 2px;
+  overflow: hidden;
+}
+.loader-bar {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold-light));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+.loader-text { font-size: 12px; color: var(--text-3); letter-spacing: 0.08em; }
+
+/* ═══ FOOTER ════════════════════════════════════════════════ */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 2rem;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.footer span { color: var(--gold-dim); }
+
+/* ═══ ANIMATION ════════════════════════════════════════════ */
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.3); }
+  50% { box-shadow: 0 0 0 8px rgba(201,168,76,0); }
+}
+.pulse { animation: pulse-gold 2.5s infinite; }
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay">
+  <div class="loader-logo">◆ FinEdge</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+  <div class="loader-text" id="loaderText">Initialising engine…</div>
+</div>
+
+<!-- TOOLTIP -->
+<div class="chart-tooltip" id="tooltip"></div>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="diamond"></div>
+    FinEdge
+  </div>
+  <div class="nav-links">
+    <a class="nav-link active" onclick="showSection('overview')">Overview</a>
+    <a class="nav-link" onclick="showSection('metrics')">Stock Metrics</a>
+    <a class="nav-link" onclick="showSection('frontier')">Efficient Frontier</a>
+    <a class="nav-link" onclick="showSection('recommender')">Recommender</a>
+    <a class="nav-link" onclick="showSection('backtest')">Backtest</a>
+  </div>
+  <div class="nav-badge">NIFTY-50 · 2000–2021</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Modern Portfolio Theory · NIFTY-50</div>
+      <h1 class="hero-title">
+        Risk-Based<br/>
+        <span class="accent">Investment</span><br/>
+        Recommendation Engine
+      </h1>
+      <p class="hero-desc">
+        A quantitative portfolio optimisation system built on 21 years of NIFTY-50 market data.
+        Leverages Monte Carlo simulation and SLSQP optimisation to craft personalised portfolios
+        matched to your risk appetite.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="heroStocks">11</div>
+          <div class="hero-stat-label">Stocks Analysed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="heroYears">21</div>
+          <div class="hero-stat-label">Years of Data</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">10K</div>
+          <div class="hero-stat-label">Portfolios Simulated</div>
+        </div>
+      </div>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="showSection('recommender')">Get My Portfolio</button>
+        <button class="btn-secondary" onclick="showSection('frontier')">Explore Frontier</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot" style="background:#e05252"></div>
+          <div class="terminal-dot" style="background:#c9a84c"></div>
+          <div class="terminal-dot" style="background:#3dbd78"></div>
+          <div class="terminal-title">finedge · engine · v1.0</div>
+        </div>
+        <div class="terminal-body" id="terminalBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION: OVERVIEW
+══════════════════════════════════════════════════════════ -->
+<div class="section active" id="section-overview">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Portfolio Overview</div>
+      <div class="section-subtitle">Optimal portfolios across all risk profiles at a glance</div>
+    </div>
+    <span class="badge badge-gold">NIFTY-50</span>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-strip" id="overviewKPIs"></div>
+
+  <div class="grid-2">
+    <!-- Portfolio Comparison Table -->
+    <div class="card">
+      <div class="card-title">Optimal Portfolio Comparison</div>
+      <table class="data-table" id="portfolioCompTable">
+        <thead>
+          <tr>
+            <th>Portfolio</th><th>Exp. Return</th><th>Volatility</th><th>Sharpe</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Mini Frontier -->
+    <div class="card">
+      <div class="card-title">Efficient Frontier Preview</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="miniEFCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px" class="grid-3" id="overviewMiniCards"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION: STOCK METRICS
+══════════════════════════════════════════════════════════ -->
+<div class="section" id="section-metrics">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Individual Stock Metrics</div>
+      <div class="section-subtitle">Annualised return, volatility & Sharpe ratio · 252 trading days · 6% risk-free rate</div>
+    </div>
+  </div>
+
+  <div class="grid-21" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">All Stocks – Financial Metrics</div>
+      <table class="data-table" id="stockMetricsTable">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Ann. Return</th>
+            <th>Ann. Volatility</th>
+            <th>Sharpe Ratio</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Risk vs Return Scatter</div>
+      <div class="chart-wrap" style="height:320px">
+        <canvas id="rrScatterCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Sharpe Ratio Rankings</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="sharpeBarCanvas"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Return Rankings</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="returnBarCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION: EFFICIENT FRONTIER
+══════════════════════════════════════════════════════════ -->
+<div class="section" id="section-frontier">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Efficient Frontier</div>
+      <div class="section-subtitle">10,000 Monte Carlo portfolios · hover to inspect · optimal portfolios marked</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">Risk–Return Space (10,000 Simulated Portfolios)</div>
+    <div class="chart-wrap" style="height:440px">
+      <canvas id="frontierCanvas"></canvas>
+    </div>
+    <!-- Legend -->
+    <div style="display:flex;gap:20px;margin-top:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:12px;height:12px;border-radius:50%;background:#4a9eff;opacity:0.5"></div>
+        <span style="font-size:12px;color:var(--text-2)">Simulated Portfolio</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:14px;height:14px;background:#4a9eff;clip-path:polygon(50% 0%,100% 100%,0% 100%);transform:rotate(180deg)"></div>
+        <span style="font-size:12px;color:var(--text-2)">Min Volatility</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:14px;height:14px;background:var(--gold);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)"></div>
+        <span style="font-size:12px;color:var(--text-2)">Max Sharpe ★</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:14px;height:14px;background:var(--gold-dim);transform:rotate(45deg)"></div>
+        <span style="font-size:12px;color:var(--text-2)">Medium Risk ◆</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3" id="frontierPortfolioCards"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION: RECOMMENDER
+══════════════════════════════════════════════════════════ -->
+<div class="section" id="section-recommender">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Portfolio Recommender</div>
+      <div class="section-subtitle">Select your risk profile and investment capital</div>
+    </div>
+  </div>
+
+  <!-- Risk selector -->
+  <div class="risk-selector">
+    <div class="risk-btn active" onclick="setProfile('low', this)" id="rbtn-low">
+      <div class="risk-icon">🛡️</div>
+      <div class="risk-label">Conservative</div>
+      <div class="risk-desc">Minimum volatility · Capital preservation · Stable growth</div>
+    </div>
+    <div class="risk-btn" onclick="setProfile('medium', this)" id="rbtn-medium">
+      <div class="risk-icon">⚖️</div>
+      <div class="risk-label">Balanced</div>
+      <div class="risk-desc">Moderate risk · Blend of growth & stability</div>
+    </div>
+    <div class="risk-btn" onclick="setProfile('high', this)" id="rbtn-high">
+      <div class="risk-icon">🚀</div>
+      <div class="risk-label">Aggressive</div>
+      <div class="risk-desc">Maximum Sharpe · Return-maximising · Higher variance</div>
+    </div>
+  </div>
+
+  <!-- Capital input -->
+  <div class="capital-input-row">
+    <label>Investment Capital (₹)</label>
+    <input type="number" class="capital-input" id="capitalInput" value="500000"
+           min="10000" step="10000" oninput="updateRecommendation()"/>
+    <button class="btn-primary" onclick="updateRecommendation()">Recalculate</button>
+  </div>
+
+  <!-- Recommendation display -->
+  <div class="grid-12" id="recDisplay">
+    <!-- Left: KPIs + allocation table -->
+    <div>
+      <div class="kpi-strip" id="recKPIs" style="grid-template-columns:1fr 1fr"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">Stock Allocation</div>
+        <table class="alloc-table" id="allocTable"></table>
+      </div>
+    </div>
+
+    <!-- Right: Pie chart -->
+    <div class="card">
+      <div class="card-title">Portfolio Weights</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="pieCanvas"></canvas>
+      </div>
+      <div class="pie-legend" id="pieLegend"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION: BACKTEST
+══════════════════════════════════════════════════════════ -->
+<div class="section" id="section-backtest">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Backtest Analysis</div>
+      <div class="section-subtitle">Out-of-sample performance 2019–2021 · Includes COVID-19 stress event</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showBTTab('low',this)">🛡️ Conservative</button>
+    <button class="tab-btn" onclick="showBTTab('medium',this)">⚖️ Balanced</button>
+    <button class="tab-btn" onclick="showBTTab('high',this)">🚀 Aggressive</button>
+  </div>
+
+  <div id="bt-content-low" class="tab-content active">
+    <div class="kpi-strip" id="btKPI-low"></div>
+    <div class="card">
+      <div class="card-title">Cumulative NAV – Conservative vs Equal-Weight</div>
+      <div class="chart-wrap" style="height:360px">
+        <canvas id="btChart-low"></canvas>
+      </div>
+    </div>
+  </div>
+  <div id="bt-content-medium" class="tab-content">
+    <div class="kpi-strip" id="btKPI-medium"></div>
+    <div class="card">
+      <div class="card-title">Cumulative NAV – Balanced vs Equal-Weight</div>
+      <div class="chart-wrap" style="height:360px">
+        <canvas id="btChart-medium"></canvas>
+      </div>
+    </div>
+  </div>
+  <div id="bt-content-high" class="tab-content">
+    <div class="kpi-strip" id="btKPI-high"></div>
+    <div class="card">
+      <div class="card-title">Cumulative NAV – Aggressive vs Equal-Weight</div>
+      <div class="chart-wrap" style="height:360px">
+        <canvas id="btChart-high"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer" id="mainFooter" style="display:none">
+  <span>FinEdge</span> · Risk-Based Investment Recommendation Engine ·
+  NIFTY-50 Historical Data 2000–2021 · For educational purposes only
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   FINEDGE DASHBOARD · Pure Vanilla JS
+   No external library dependencies except Google Fonts
+══════════════════════════════════════════════════════════════ */
+
+let APP = null;
+let currentProfile = 'low';
+let pieChartInstance = null;
+
+const COLORS = {
+  gold:    '#c9a84c',
+  goldL:   '#e8c97b',
+  goldD:   '#7a6530',
+  green:   '#3dbd78',
+  red:     '#e05252',
+  blue:    '#4a9eff',
+  text0:   '#f0f4f8',
+  text1:   '#b8c5d4',
+  text2:   '#7a8fa8',
+  text3:   '#455870',
+  bg1:     '#0d1219',
+  bg2:     '#121a24',
+  bg3:     '#192130',
+  border:  '#253040',
+  palette: ['#c9a84c','#4a9eff','#3dbd78','#e05252','#a78bfa','#f97316','#06b6d4','#ec4899','#84cc16','#14b8a6','#f59e0b']
+};
+
+// ── Terminal animation ─────────────────────────────────────────
+function animateTerminal() {
+  const lines = [
+    {t:0,   html:`<span class="prompt">$</span> <span class="cmd">python main.py --data-dir ./dataset</span>`},
+    {t:400, html:`<span class="out">[INFO] Loaded 20 stock files → </span><span class="num">90,977 rows</span>`},
+    {t:800, html:`<span class="out">[INFO] Returns pivot: </span><span class="num">5,305</span><span class="out"> trading days</span>`},
+    {t:1200,html:`<span class="out">[INFO] Monte Carlo:</span><span class="num"> 10,000 portfolios</span>`},
+    {t:1600,html:`<span class="out">[INFO] Max Sharpe SR = </span><span class="num">0.610</span><span class="ok"> ✓</span>`},
+    {t:2000,html:`<span class="out">[INFO] Min Vol SR   = </span><span class="num">0.071</span><span class="ok"> ✓</span>`},
+    {t:2400,html:`<span class="out">[INFO] Backtesting 2019–2021…</span>`},
+    {t:2800,html:`<span class="ok">✓ Pipeline complete. All plots saved.</span>`},
+    {t:3200,html:`<span class="prompt">$</span> <span class="cmd">_</span>`},
+  ];
+  const body = document.getElementById('terminalBody');
+  lines.forEach(({t, html}) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'terminal-line';
+      div.innerHTML = html;
+      div.style.animationDelay = '0s';
+      body.appendChild(div);
+    }, t);
+  });
+}
+
+// ── Section navigation ─────────────────────────────────────────
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const s = document.getElementById('section-'+name);
+  if (s) s.classList.add('active');
+  const links = document.querySelectorAll('.nav-link');
+  const idx = ['overview','metrics','frontier','recommender','backtest'].indexOf(name);
+  if (links[idx]) links[idx].classList.add('active');
+  document.getElementById('hero').style.display = name === 'overview' ? 'block' : 'none';
+  window.scrollTo({top: 60, behavior: 'smooth'});
+}
+
+// ── Formatters ─────────────────────────────────────────────────
+const pct   = v => v == null ? '—' : (v*100).toFixed(2)+'%';
+const p2    = v => v == null ? '—' : v.toFixed(2);
+const inr   = v => '₹'+v.toLocaleString('en-IN', {maximumFractionDigits:0});
+const clr   = v => v >= 0 ? COLORS.green : COLORS.red;
+const pos   = v => v >= 0 ? 'pos' : 'neg';
+
+// ── Loading sequence ───────────────────────────────────────────
+async function loadData() {
+  const bar = document.getElementById('loaderBar');
+  const txt = document.getElementById('loaderText');
+  const steps = [
+    [10, 'Loading market data…'],
+    [30, 'Computing financial metrics…'],
+    [55, 'Running Monte Carlo simulation…'],
+    [75, 'Optimising portfolios…'],
+    [90, 'Preparing visualisations…'],
+    [100,'Ready!'],
+  ];
+  let si = 0;
+  const tick = setInterval(() => {
+    if (si < steps.length) {
+      bar.style.width = steps[si][0]+'%';
+      txt.textContent = steps[si][1];
+      si++;
+    } else { clearInterval(tick); }
+  }, 280);
+
+  const res = await fetch('/api/data');
+  APP = await res.json();
+
+  clearInterval(tick);
+  bar.style.width = '100%';
+  txt.textContent = 'Ready!';
+
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').style.display = 'none';
+    document.getElementById('mainFooter').style.display = 'block';
+    initAll();
+  }, 400);
+}
+
+// ── Main init ──────────────────────────────────────────────────
+function initAll() {
+  animateTerminal();
+  buildOverview();
+  buildMetrics();
+  buildFrontier();
+  buildRecommender();
+  buildBacktest();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   OVERVIEW
+═══════════════════════════════════════════════════════════════ */
+function buildOverview() {
+  const p = APP.portfolios;
+  const recs = APP.recommendations;
+
+  // KPI strip
+  const kpis = [
+    {label:'Max Sharpe Ratio',   value: p2(recs.high.sharpe),    color:'gold',  sub:'Aggressive portfolio'},
+    {label:'Min Volatility',     value: pct(p.min_vol.volatility), color:'green', sub:'Conservative portfolio'},
+    {label:'Best Expected Return',value:pct(recs.high.return),   color:'blue',  sub:'High-risk portfolio'},
+    {label:'Stocks Analysed',    value: APP.metrics.length,       color:'gold',  sub:'NIFTY-50 subset'},
+  ];
+  document.getElementById('overviewKPIs').innerHTML = kpis.map(k => `
+    <div class="kpi ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value" style="color:var(--${k.color === 'gold' ? 'gold-light' : k.color})">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // Comparison table
+  const rows = [
+    ['🛡️ Conservative', recs.low,    p.min_vol],
+    ['⚖️ Balanced',      recs.medium, p.medium],
+    ['🚀 Aggressive',    recs.high,   p.max_sr],
+  ];
+  document.querySelector('#portfolioCompTable tbody').innerHTML = rows.map(([label, rec]) => `
+    <tr>
+      <td>${label}</td>
+      <td class="${pos(rec.return)}">${pct(rec.return)}</td>
+      <td>${pct(rec.volatility)}</td>
+      <td style="color:var(--gold-light)">${p2(rec.sharpe)}</td>
+    </tr>`).join('');
+
+  // Mini frontier
+  drawMiniEF();
+  buildOverviewMiniCards();
+}
+
+function buildOverviewMiniCards() {
+  const recs = [
+    {profile:'low',   icon:'🛡️', label:'Conservative', color:'green'},
+    {profile:'medium',icon:'⚖️', label:'Balanced',     color:'gold'},
+    {profile:'high',  icon:'🚀', label:'Aggressive',   color:'blue'},
+  ];
+  document.getElementById('overviewMiniCards').innerHTML = recs.map(r => {
+    const rec  = APP.recommendations[r.profile];
+    const alloc = APP.capital_allocation[r.profile];
+    const topHolding = Object.entries(alloc).sort((a,b) => b[1].weight - a[1].weight)[0];
+    return `
+    <div class="card" style="cursor:pointer" onclick="showSection('recommender');setProfile('${r.profile}',document.getElementById('rbtn-${r.profile}'))">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <span style="font-size:1.5rem">${r.icon}</span>
+        <div>
+          <div style="font-weight:700;font-size:15px">${r.label}</div>
+          <div style="font-size:11px;color:var(--text-3)">${rec.label}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <div style="font-size:10px;color:var(--text-3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px">Exp. Return</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;color:${clr(rec.return)}">${pct(rec.return)}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--text-3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px">Sharpe</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--gold-light)">${p2(rec.sharpe)}</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-3)">
+        Top holding: <strong style="color:var(--text-1)">${topHolding[0]}</strong>
+        <span style="float:right;color:var(--gold)">${(topHolding[1].weight*100).toFixed(1)}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STOCK METRICS
+═══════════════════════════════════════════════════════════════ */
+function buildMetrics() {
+  const m = APP.metrics.sort((a,b) => (b.Sharpe_Ratio||0) - (a.Sharpe_Ratio||0));
+
+  // Table
+  document.querySelector('#stockMetricsTable tbody').innerHTML = m.map(row => `
+    <tr>
+      <td>${row.Symbol}</td>
+      <td class="${pos(row.Annualised_Return)}">${pct(row.Annualised_Return)}</td>
+      <td>${pct(row.Annualised_Volatility)}</td>
+      <td style="color:${(row.Sharpe_Ratio||0) >= 0 ? COLORS.goldL : COLORS.red}">${p2(row.Sharpe_Ratio)}</td>
+    </tr>`).join('');
+
+  // Risk-Return scatter
+  drawRRScatter(m);
+  drawSharpeBar(m);
+  drawReturnBar(m);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CANVAS DRAWING HELPERS
+═══════════════════════════════════════════════════════════════ */
+
+function getCtx(id) {
+  const canvas = document.getElementById(id);
+  const wrap   = canvas.parentElement;
+  canvas.width  = wrap.clientWidth  || 600;
+  canvas.height = wrap.clientHeight || 340;
+  return canvas.getContext('2d');
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+// Colour ramp: green→gold→red for Sharpe
+function sharpeColor(sr, min, max) {
+  const t = (sr - min) / (max - min + 1e-9);
+  if (t < 0.5) {
+    const r = Math.round(lerp(0xe0, 0xc9, t*2));
+    const g = Math.round(lerp(0x52, 0xa8, t*2));
+    const b = Math.round(lerp(0x52, 0x4c, t*2));
+    return `rgb(${r},${g},${b})`;
+  } else {
+    const r = Math.round(lerp(0xc9, 0x3d, (t-0.5)*2));
+    const g = Math.round(lerp(0xa8, 0xbd, (t-0.5)*2));
+    const b = Math.round(lerp(0x4c, 0x78, (t-0.5)*2));
+    return `rgb(${r},${g},${b})`;
+  }
+}
+
+function dataToCanvas(val, min, max, px0, px1) {
+  return px0 + (val - min) / (max - min + 1e-9) * (px1 - px0);
+}
+
+function drawAxes(ctx, W, H, pad, xLabel, yLabel, xMin, xMax, yMin, yMax, xFmt, yFmt) {
+  ctx.strokeStyle = COLORS.border;
+  ctx.lineWidth   = 1;
+
+  // Grid lines
+  const nGrid = 5;
+  for (let i = 0; i <= nGrid; i++) {
+    const t  = i / nGrid;
+    const gy = pad.t + t * (H - pad.t - pad.b);
+    const gx = pad.l + t * (W - pad.l - pad.r);
+
+    ctx.strokeStyle = COLORS.border;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(W - pad.r, gy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, H - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const yVal = yMax - t * (yMax - yMin);
+    const xVal = xMin + t * (xMax - xMin);
+    ctx.fillStyle = COLORS.text3;
+    ctx.font = '10px DM Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(yFmt(yVal), pad.l - 6, gy + 3);
+    ctx.textAlign = 'center';
+    ctx.fillText(xFmt(xVal), gx, H - pad.b + 16);
+  }
+
+  // Axis labels
+  ctx.fillStyle = COLORS.text2;
+  ctx.font = '11px Outfit, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(xLabel, pad.l + (W - pad.l - pad.r)/2, H - 4);
+  ctx.save();
+  ctx.translate(12, pad.t + (H - pad.t - pad.b)/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+}
+
+// ── Risk-Return Scatter ────────────────────────────────────────
+function drawRRScatter(metrics) {
+  const ctx = getCtx('rrScatterCanvas');
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const pad = {t:20, r:20, b:40, l:60};
+
+  ctx.fillStyle = COLORS.bg1;
+  ctx.fillRect(0, 0, W, H);
+
+  const vols = metrics.map(m => m.Annualised_Volatility * 100);
+  const rets = metrics.map(m => m.Annualised_Return     * 100);
+  const srs  = metrics.map(m => m.Sharpe_Ratio || 0);
+
+  const xMin = Math.min(...vols) - 5, xMax = Math.max(...vols) + 5;
+  const yMin = Math.min(...rets) - 5, yMax = Math.max(...rets) + 5;
+  const srMin = Math.min(...srs), srMax = Math.max(...srs);
+
+  drawAxes(ctx, W, H, pad, 'Volatility (%)', 'Return (%)', xMin, xMax, yMin, yMax,
+           v => v.toFixed(0)+'%', v => v.toFixed(0)+'%');
+
+  // Zero line
+  const y0 = dataToCanvas(0, yMin, yMax, H - pad.b, pad.t);
+  ctx.strokeStyle = COLORS.text3;
+  ctx.lineWidth = 0.5;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+  ctx.setLineDash([]);
+
+  metrics.forEach((m, i) => {
+    const cx = dataToCanvas(vols[i], xMin, xMax, pad.l, W - pad.r);
+    const cy = dataToCanvas(rets[i], yMin, yMax, H - pad.b, pad.t);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7, 0, Math.PI*2);
+    ctx.fillStyle = sharpeColor(srs[i], srMin, srMax);
+    ctx.fill();
+    ctx.strokeStyle = COLORS.bg1;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = COLORS.text0;
+    ctx.font = 'bold 9px Outfit, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(m.Symbol, cx + 9, cy + 3);
+  });
+}
+
+// ── Sharpe bar ─────────────────────────────────────────────────
+function drawSharpeBar(metrics) {
+  const ctx = getCtx('sharpeBarCanvas');
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const sorted = [...metrics].sort((a,b) => (b.Sharpe_Ratio||0) - (a.Sharpe_Ratio||0));
+  const pad = {t:20, r:80, b:30, l:90};
+
+  ctx.fillStyle = COLORS.bg1; ctx.fillRect(0,0,W,H);
+
+  const vals = sorted.map(m => m.Sharpe_Ratio || 0);
+  const xMax = Math.max(...vals.map(Math.abs)) * 1.1;
+  const bH = (H - pad.t - pad.b) / sorted.length - 5;
+
+  sorted.forEach((m, i) => {
+    const y   = pad.t + i * ((H - pad.t - pad.b) / sorted.length);
+    const val = m.Sharpe_Ratio || 0;
+    const x0  = pad.l;
+    const bW  = Math.abs(val) / xMax * (W - pad.l - pad.r);
+
+    const grad = ctx.createLinearGradient(x0, 0, x0 + bW, 0);
+    if (val >= 0) {
+      grad.addColorStop(0, 'rgba(201,168,76,0.2)');
+      grad.addColorStop(1, COLORS.gold);
+    } else {
+      grad.addColorStop(0, 'rgba(224,82,82,0.2)');
+      grad.addColorStop(1, COLORS.red);
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x0, y, bW, bH, 3);
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.text1;
+    ctx.font = '11px Outfit, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(m.Symbol, pad.l - 8, y + bH/2 + 4);
+
+    ctx.fillStyle = val >= 0 ? COLORS.goldL : COLORS.red;
+    ctx.font = 'bold 10px DM Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(p2(val), x0 + bW + 6, y + bH/2 + 4);
+  });
+}
+
+// ── Return bar ─────────────────────────────────────────────────
+function drawReturnBar(metrics) {
+  const ctx = getCtx('returnBarCanvas');
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const sorted = [...metrics].sort((a,b) => b.Annualised_Return - a.Annualised_Return);
+  const pad = {t:20, r:80, b:30, l:90};
+
+  ctx.fillStyle = COLORS.bg1; ctx.fillRect(0,0,W,H);
+
+  const vals = sorted.map(m => m.Annualised_Return * 100);
+  const xMax = Math.max(...vals.map(Math.abs)) * 1.1;
+  const bH   = (H - pad.t - pad.b) / sorted.length - 5;
+
+  sorted.forEach((m, i) => {
+    const y   = pad.t + i * ((H - pad.t - pad.b) / sorted.length);
+    const val = m.Annualised_Return * 100;
+    const bW  = Math.abs(val) / xMax * (W - pad.l - pad.r);
+    const clrV= val >= 0 ? COLORS.green : COLORS.red;
+
+    const grad = ctx.createLinearGradient(pad.l, 0, pad.l + bW, 0);
+    grad.addColorStop(0, clrV+'28');
+    grad.addColorStop(1, clrV);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(pad.l, y, bW, bH, 3);
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.text1;
+    ctx.font = '11px Outfit, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(m.Symbol, pad.l - 8, y + bH/2 + 4);
+
+    ctx.fillStyle = clrV;
+    ctx.font = 'bold 10px DM Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(val.toFixed(2)+'%', pad.l + bW + 6, y + bH/2 + 4);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EFFICIENT FRONTIER
+═══════════════════════════════════════════════════════════════ */
+function buildFrontier() {
+  drawFrontierChart();
+  buildFrontierCards();
+}
+
+function drawFrontierChart() {
+  const canvas = document.getElementById('frontierCanvas');
+  const wrap   = canvas.parentElement;
+  canvas.width  = wrap.clientWidth  || 900;
+  canvas.height = wrap.clientHeight || 440;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {t:24, r:30, b:50, l:70};
+
+  ctx.fillStyle = COLORS.bg1; ctx.fillRect(0,0,W,H);
+
+  const sim  = APP.simulations;
+  const vols = sim.volatility.map(v => v*100);
+  const rets = sim.returns.map(r => r*100);
+  const srs  = sim.sharpe;
+
+  const xMin = 0, xMax = Math.max(...vols) * 1.05;
+  const yMin = Math.min(...rets) - 3;
+  const yMax = Math.max(...rets) + 3;
+  const srMin = Math.min(...srs), srMax = Math.max(...srs);
+
+  drawAxes(ctx, W, H, pad, 'Volatility (%)', 'Return (%)', xMin, xMax, yMin, yMax,
+           v => v.toFixed(0)+'%', v => v.toFixed(1)+'%');
+
+  // Scatter cloud
+  for (let i = 0; i < vols.length; i++) {
+    const cx = dataToCanvas(vols[i], xMin, xMax, pad.l, W - pad.r);
+    const cy = dataToCanvas(rets[i], yMin, yMax, H - pad.b, pad.t);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI*2);
+    ctx.fillStyle = sharpeColor(srs[i], srMin, srMax) + 'a0';
+    ctx.fill();
+  }
+
+  // Optimal portfolios
+  const ports = [
+    {p: APP.portfolios.min_vol, label:'Min Volatility', shape:'triangle', color:COLORS.blue},
+    {p: APP.portfolios.medium,  label:'Balanced',       shape:'diamond',  color:COLORS.goldD},
+    {p: APP.portfolios.max_sr,  label:'Max Sharpe ★',  shape:'star',     color:COLORS.gold},
+  ];
+  ports.forEach(({p, label, shape, color}) => {
+    const cx = dataToCanvas(p.volatility*100, xMin, xMax, pad.l, W - pad.r);
+    const cy = dataToCanvas(p.return*100,     yMin, yMax, H - pad.b, pad.t);
+    const sz = 14;
+
+    ctx.fillStyle  = color;
+    ctx.strokeStyle = COLORS.bg1;
+    ctx.lineWidth   = 2;
+    ctx.beginPath();
+
+    if (shape === 'star') {
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? sz : sz * 0.4;
+        const a = (Math.PI * 2 * i / 10) - Math.PI/2;
+        i === 0 ? ctx.moveTo(cx + r*Math.cos(a), cy + r*Math.sin(a))
+                : ctx.lineTo(cx + r*Math.cos(a), cy + r*Math.sin(a));
+      }
+    } else if (shape === 'diamond') {
+      ctx.moveTo(cx, cy - sz); ctx.lineTo(cx + sz, cy);
+      ctx.lineTo(cx, cy + sz); ctx.lineTo(cx - sz, cy);
+    } else {
+      ctx.moveTo(cx, cy - sz); ctx.lineTo(cx + sz, cy + sz);
+      ctx.lineTo(cx - sz, cy + sz);
+    }
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Label
+    ctx.fillStyle = COLORS.text0;
+    ctx.font = 'bold 11px Outfit, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${label}  SR=${p2(p.sharpe)}`, cx + sz + 6, cy + 4);
+  });
+
+  // CML line
+  const rfr = 0.06 * 100;
+  const sr  = APP.portfolios.max_sr.sharpe;
+  const x0  = 0, y0 = rfr;
+  const x1  = xMax;
+  const y1  = rfr + sr * xMax;
+  ctx.strokeStyle = COLORS.text3;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(dataToCanvas(x0, xMin, xMax, pad.l, W - pad.r),
+             dataToCanvas(y0, yMin, yMax, H - pad.b, pad.t));
+  ctx.lineTo(dataToCanvas(Math.min(x1, xMax), xMin, xMax, pad.l, W - pad.r),
+             dataToCanvas(Math.min(y1, yMax), yMin, yMax, H - pad.b, pad.t));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = COLORS.text3;
+  ctx.font = '10px Outfit';
+  ctx.textAlign = 'right';
+  ctx.fillText('CML', W - pad.r - 4, pad.t + 14);
+}
+
+function buildFrontierCards() {
+  const ports = [
+    {key:'min_vol', icon:'🛡️', label:'Min Volatility',  badge:'badge-green', color:COLORS.green},
+    {key:'medium',  icon:'⚖️', label:'Balanced',         badge:'badge-gold',  color:COLORS.gold},
+    {key:'max_sr',  icon:'🚀', label:'Max Sharpe Ratio', badge:'badge-blue',  color:COLORS.blue},
+  ];
+  document.getElementById('frontierPortfolioCards').innerHTML = ports.map(({key,icon,label,badge,color}) => {
+    const p = APP.portfolios[key];
+    const topW = Object.entries(p.weights).sort((a,b) => b[1]-a[1]).slice(0,4);
+    return `
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <span style="font-size:1.4rem">${icon}</span>
+        <div>
+          <div style="font-weight:700">${label}</div>
+          <span class="badge ${badge}" style="margin-top:3px;display:inline-block">Optimal</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div><div style="font-size:10px;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px">Return</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;color:${color}">${pct(p.return)}</div></div>
+        <div><div style="font-size:10px;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px">Volatility</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--text-1)">${pct(p.volatility)}</div></div>
+        <div><div style="font-size:10px;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px">Sharpe</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--gold-light)">${p2(p.sharpe)}</div></div>
+        <div><div style="font-size:10px;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px">Positions</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--text-1)">${Object.values(p.weights).filter(w=>w>0.001).length}</div></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px">Top Holdings</div>
+      ${topW.map(([sym,w]) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:13px;font-weight:600;color:var(--text-1)">${sym}</span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:${color}">${(w*100).toFixed(1)}%</span>
+        </div>
+        <div class="alloc-bar-wrap"><div class="alloc-bar" style="width:${(w*100).toFixed(1)}%;background:${color}60"></div></div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RECOMMENDER
+═══════════════════════════════════════════════════════════════ */
+function buildRecommender() {
+  updateRecommendation();
+}
+
+function setProfile(profile, el) {
+  currentProfile = profile;
+  document.querySelectorAll('.risk-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  updateRecommendation();
+}
+
+function updateRecommendation() {
+  const capital = parseFloat(document.getElementById('capitalInput').value) || 500000;
+  const port    = APP.portfolios[{low:'min_vol', medium:'medium', high:'max_sr'}[currentProfile]];
+  const rec     = APP.recommendations[currentProfile];
+  const alloc   = APP.capital_allocation[currentProfile];
+
+  // Scale allocation to user capital
+  const scaledAlloc = {};
+  Object.entries(port.weights).forEach(([sym, w]) => {
+    if (w > 0.001) scaledAlloc[sym] = {weight: w, amount_inr: w * capital};
+  });
+
+  // KPIs
+  const kpis = [
+    {label:'Expected Return', value: pct(rec.return),      color:'green'},
+    {label:'Volatility',      value: pct(rec.volatility),  color:'gold'},
+    {label:'Sharpe Ratio',    value: p2(rec.sharpe),        color:'blue'},
+    {label:'Total Capital',   value: inr(capital),          color:'gold'},
+  ];
+  document.getElementById('recKPIs').innerHTML = kpis.map(k => `
+    <div class="kpi ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value" style="color:var(--${k.color === 'gold' ? 'gold-light' : k.color})">${k.value}</div>
+    </div>`).join('');
+
+  // Allocation table
+  const entries = Object.entries(scaledAlloc).sort((a,b) => b[1].weight - a[1].weight);
+  document.getElementById('allocTable').innerHTML = entries.map(([sym, info]) => `
+    <tr>
+      <td style="padding:10px 14px">
+        <div class="sym">${sym}</div>
+        <div class="alloc-bar-wrap"><div class="alloc-bar" style="width:${(info.weight*100).toFixed(1)}%"></div></div>
+      </td>
+      <td style="padding:10px 14px;font-family:'DM Mono',monospace;color:var(--text-2);font-size:13px;text-align:right">${(info.weight*100).toFixed(2)}%</td>
+      <td style="padding:10px 14px;font-family:'DM Mono',monospace;color:var(--gold-light);font-size:14px;font-weight:500;text-align:right">${inr(info.amount_inr)}</td>
+    </tr>`).join('');
+
+  // Pie chart
+  drawPie(entries);
+}
+
+function drawPie(entries) {
+  const canvas = document.getElementById('pieCanvas');
+  const wrap   = canvas.parentElement;
+  canvas.width  = wrap.clientWidth  || 300;
+  canvas.height = wrap.clientHeight || 240;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.fillStyle = COLORS.bg1; ctx.fillRect(0,0,W,H);
+
+  const total  = entries.reduce((s,[,v]) => s + v.weight, 0);
+  const cx = W/2, cy = H/2, r = Math.min(W, H) * 0.36;
+  let angle = -Math.PI/2;
+  const legend = [];
+
+  entries.forEach(([sym, info], i) => {
+    const slice = (info.weight / total) * Math.PI * 2;
+    const color = COLORS.palette[i % COLORS.palette.length];
+
+    // Outer ring
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, angle, angle + slice);
+    ctx.closePath();
+    ctx.fillStyle   = color;
+    ctx.strokeStyle = COLORS.bg1;
+    ctx.lineWidth   = 2;
+    ctx.fill(); ctx.stroke();
+
+    // Label if big enough
+    if (info.weight > 0.05) {
+      const mid = angle + slice/2;
+      const lx  = cx + (r * 0.65) * Math.cos(mid);
+      const ly  = cy + (r * 0.65) * Math.sin(mid);
+      ctx.fillStyle = COLORS.bg0 || '#080b10';
+      ctx.font = 'bold 10px Outfit, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((info.weight*100).toFixed(1)+'%', lx, ly+4);
+    }
+
+    angle += slice;
+    legend.push({sym, weight: info.weight, color});
+  });
+
+  // Centre donut hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.4, 0, Math.PI*2);
+  ctx.fillStyle = COLORS.bg1;
+  ctx.fill();
+
+  // Legend
+  document.getElementById('pieLegend').innerHTML = legend.map(l => `
+    <div class="pie-legend-item">
+      <div class="pie-dot" style="background:${l.color}"></div>
+      <span class="pie-sym">${l.sym}</span>
+      <span class="pie-pct">${(l.weight*100).toFixed(2)}%</span>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MINI EFFICIENT FRONTIER (Overview)
+═══════════════════════════════════════════════════════════════ */
+function drawMiniEF() {
+  const canvas = document.getElementById('miniEFCanvas');
+  const wrap   = canvas.parentElement;
+  canvas.width  = wrap.clientWidth  || 500;
+  canvas.height = wrap.clientHeight || 260;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {t:16, r:16, b:36, l:52};
+
+  ctx.fillStyle = COLORS.bg1; ctx.fillRect(0,0,W,H);
+
+  const sim  = APP.simulations;
+  const vols = sim.volatility.map(v => v*100);
+  const rets = sim.returns.map(r => r*100);
+  const srs  = sim.sharpe;
+
+  const xMin = 0, xMax = Math.max(...vols) * 1.05;
+  const yMin = Math.min(...rets)-2, yMax = Math.max(...rets)+2;
+
+  for (let i = 0; i < vols.length; i++) {
+    const cx = dataToCanvas(vols[i], xMin, xMax, pad.l, W - pad.r);
+    const cy = dataToCanvas(rets[i], yMin, yMax, H - pad.b, pad.t);
+    ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI*2);
+    ctx.fillStyle = sharpeColor(srs[i], Math.min(...srs), Math.max(...srs)) + '90';
+    ctx.fill();
+  }
+
+  const ports = [
+    {p:APP.portfolios.min_vol, color:COLORS.blue},
+    {p:APP.portfolios.medium,  color:COLORS.goldD},
+    {p:APP.portfolios.max_sr,  color:COLORS.gold},
+  ];
+  ports.forEach(({p,color}) => {
+    const cx = dataToCanvas(p.volatility*100, xMin, xMax, pad.l, W-pad.r);
+    const cy = dataToCanvas(p.return*100,     yMin, yMax, H-pad.b, pad.t);
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.strokeStyle = COLORS.bg1; ctx.lineWidth = 2;
+    ctx.fill(); ctx.stroke();
+  });
+
+  // Axes labels
+  ctx.fillStyle = COLORS.text3; ctx.font = '10px DM Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('Volatility →', pad.l + (W-pad.l-pad.r)/2, H-4);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BACKTEST
+═══════════════════════════════════════════════════════════════ */
+function buildBacktest() {
+  ['low','medium','high'].forEach(profile => {
+    const bt = APP.backtest[profile];
+    buildBTKPIs(profile, bt);
+    drawBTChart(profile, bt);
+  });
+}
+
+function buildBTKPIs(profile, bt) {
+  const mo = bt.metrics_opt, me = bt.metrics_eq;
+  const kpis = [
+    {label:'CAGR (Optimised)',    value: pct(mo.CAGR),                    color: mo.CAGR >= 0 ? 'green' : 'red'},
+    {label:'CAGR (Equal-Weight)', value: pct(me.CAGR),                    color: me.CAGR >= 0 ? 'green' : 'red'},
+    {label:'Sharpe (Optimised)',  value: p2(mo.Sharpe_Ratio),             color:'gold'},
+    {label:'Max Drawdown (Opt)',  value: pct(mo.Max_Drawdown),            color:'red'},
+    {label:'Volatility (Opt)',    value: pct(mo.Annualised_Volatility),   color:'blue'},
+    {label:'Volatility (Eq-Wt)', value: pct(me.Annualised_Volatility),   color:'blue'},
+  ];
+  document.getElementById('btKPI-'+profile).innerHTML = kpis.map(k => `
+    <div class="kpi ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value" style="color:var(--${k.color === 'gold' ? 'gold-light' : k.color})">${k.value}</div>
+    </div>`).join('');
+}
+
+function drawBTChart(profile, bt) {
+  const canvas = document.getElementById('btChart-'+profile);
+  const wrap   = canvas.parentElement;
+  canvas.width  = wrap.clientWidth  || 900;
+  canvas.height = wrap.clientHeight || 360;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {t:24, r:120, b:50, l:70};
+
+  ctx.fillStyle = COLORS.bg1; ctx.fillRect(0,0,W,H);
+
+  const dates  = bt.dates;
+  const navOpt = bt.nav_opt;
+  const navEq  = bt.nav_eq;
+  const n      = dates.length;
+
+  const allVals = [...navOpt, ...navEq];
+  const yMin    = Math.min(...allVals) * 0.95;
+  const yMax    = Math.max(...allVals) * 1.05;
+
+  drawAxes(ctx, W, H, pad, 'Date (2019–2021)', 'Portfolio NAV (indexed)', 0, n-1, yMin, yMax,
+           i => { if (i < 0 || i >= dates.length) return ''; const d = dates[Math.round(i)]; return d ? d.slice(0,7) : ''; },
+           v => v.toFixed(2));
+
+  // NAV = 1 reference line
+  const y1 = dataToCanvas(1.0, yMin, yMax, H - pad.b, pad.t);
+  ctx.strokeStyle = COLORS.text3 + '60';
+  ctx.lineWidth = 0.8;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, y1); ctx.lineTo(W - pad.r, y1); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Shaded area under optimised NAV
+  ctx.beginPath();
+  navOpt.forEach((v, i) => {
+    const cx = dataToCanvas(i, 0, n-1, pad.l, W - pad.r);
+    const cy = dataToCanvas(v, yMin, yMax, H - pad.b, pad.t);
+    i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+  });
+  ctx.lineTo(dataToCanvas(n-1, 0, n-1, pad.l, W - pad.r), H - pad.b);
+  ctx.lineTo(pad.l, H - pad.b);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
+  grad.addColorStop(0, 'rgba(201,168,76,0.18)');
+  grad.addColorStop(1, 'rgba(201,168,76,0)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Draw lines
+  [[navOpt, COLORS.gold, 2.5, 'Optimised'],
+   [navEq,  COLORS.text2, 1.5, 'Equal-Wt']].forEach(([data, color, lw, label]) => {
+    ctx.beginPath();
+    data.forEach((v, i) => {
+      const cx = dataToCanvas(i, 0, n-1, pad.l, W - pad.r);
+      const cy = dataToCanvas(v, yMin, yMax, H - pad.b, pad.t);
+      i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+
+    // End label
+    const lastV  = data[n-1];
+    const lastCy = dataToCanvas(lastV, yMin, yMax, H - pad.b, pad.t);
+    ctx.fillStyle = color;
+    ctx.font = 'bold 11px Outfit, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${label}: ${lastV.toFixed(3)}`, W - pad.r + 6, lastCy + 4);
+  });
+}
+
+function showBTTab(profile, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('bt-content-'+profile).classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BOOTSTRAP
+═══════════════════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', loadData);
+window.addEventListener('resize', () => {
+  if (!APP) return;
+  setTimeout(() => {
+    if (document.getElementById('section-metrics').classList.contains('active')) buildMetrics();
+    if (document.getElementById('section-frontier').classList.contains('active')) buildFrontier();
+    if (document.getElementById('section-backtest').classList.contains('active')) buildBacktest();
+    drawMiniEF();
+    drawPie(Object.entries(APP.capital_allocation[currentProfile])
+              .filter(([,v])=>v.weight>0.001)
+              .sort((a,b)=>b[1].weight-a[1].weight));
+  }, 100);
+});
+</script>
+</body>
+</html>
